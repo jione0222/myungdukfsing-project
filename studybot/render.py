@@ -45,7 +45,7 @@ def week_chart(monday: date, days: dict[date, dict[str, float]], today: date) ->
         bar = CAM_BLOCK * cam_len + NORMAL_BLOCK * normal_len
         bar = bar.ljust(BAR_WIDTH, " ")
         mark = "◀" if d == today else " "
-        time_text = format_duration(total) if total >= 60 else "-"
+        time_text = format_duration(total) if total > 0 else "-"
         lines.append(f"{WEEKDAYS[d.weekday()]} {bar} {time_text} {mark}".rstrip())
     legend = f"{CAM_BLOCK} 캠  {NORMAL_BLOCK} 일반"
     return "```\n" + "\n".join(lines) + "\n```\n" + legend

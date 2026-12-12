@@ -6,7 +6,7 @@
 - 그 밖(캠 채널에서 캠을 끈 경우 포함) → 일반 공부
 
 채널을 옮기거나 캠을 켜고 끄면 지금까지의 기록을 닫고 새 기록을 시작한다.
-한 기록이 1분이 안 되면 버린다. 하루 경계를 넘으면 날짜별로 나눠 저장한다.
+짧은 기록도 모두 저장한다(초 단위). 하루 경계를 넘으면 날짜별로 나눠 저장한다.
 """
 
 from __future__ import annotations
@@ -18,8 +18,6 @@ from typing import Callable, Iterable
 
 from .db import Active, Storage
 from .timeutil import split_by_day, study_date
-
-MIN_SECONDS = 60
 
 # user_id → 날짜 → {'cam': 초, 'normal': 초}
 Usage = dict[int, dict[date, dict[str, float]]]
@@ -56,7 +54,7 @@ class Tracker:
 
     def _finish(self, a: Active, end: float) -> None:
         self.db.remove_active(a.guild_id, a.user_id)
-        if end - a.started_at < MIN_SECONDS:
+        if end <= a.started_at:
             return
         day_start = self.db.day_start_min(a.guild_id)
         self.db.add_records([
@@ -104,7 +102,7 @@ class Tracker:
         for a in self.db.all_active(guild_id):
             if user_id is not None and a.user_id != user_id:
                 continue
-            if now - a.started_at < MIN_SECONDS:
+            if now <= a.started_at:
                 continue
             for d, s, e in split_by_day(a.started_at, now, day_start):
                 if (start is None or d >= start) and (end is None or d <= end):
@@ -121,7 +119,7 @@ class Tracker:
         totals = []
         for uid, days in self.usage(guild_id, start, end, now=now).items():
             seconds = sum(v["cam"] + v["normal"] if kind is None else v[kind] for v in days.values())
-            if seconds >= MIN_SECONDS:
+            if seconds > 0:
                 totals.append((uid, seconds))
         totals.sort(key=lambda t: (-t[1], t[0]))
         return totals

@@ -50,7 +50,9 @@ def month_start(d: date) -> date:
 
 
 def format_duration(seconds: float) -> str:
-    """초를 '3시간 5분'처럼 바꾼다(1분 미만은 버림)."""
+    """초를 '3시간 5분'처럼 바꾼다. 1분이 안 되면 '45초'."""
+    if 1 <= seconds < 60:
+        return f"{int(seconds)}초"
     minutes = int(seconds // 60)
     hours, minutes = divmod(minutes, 60)
     if hours and minutes:

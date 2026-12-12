@@ -77,11 +77,12 @@ def test_mute_change_keeps_same_record(tracker):
     assert tracker.db.get_active(G, ALICE).started_at == start
 
 
-def test_under_one_minute_is_ignored(tracker):
+def test_short_record_is_kept(tracker):
     start = kst(2026, 12, 14, 10)
     move(tracker, ALICE, NORMAL_CH, False, start)
-    move(tracker, ALICE, None, False, start + 59)
-    assert tracker.db.sums(G) == []
+    move(tracker, ALICE, None, False, start + 30)
+    assert totals(tracker, ALICE, date(2026, 12, 14), start + 60)["normal"] == 30
+    assert tracker.ranking(G, date(2026, 12, 14), date(2026, 12, 14), None, start + 60) == [(ALICE, 30)]
 
 
 def test_split_at_4am(tracker):
@@ -150,7 +151,9 @@ def test_ranking(tracker):
 def test_split_by_day_and_format():
     pieces = split_by_day(kst(2026, 12, 14, 23), kst(2026, 12, 16, 5), 240)
     assert [p[0] for p in pieces] == [date(2026, 12, 14), date(2026, 12, 15), date(2026, 12, 16)]
-    assert format_duration(59) == "0분"
+    assert format_duration(0) == "0분"
+    assert format_duration(45) == "45초"
+    assert format_duration(60) == "1분"
     assert format_duration(3600 + 5 * 60) == "1시간 5분"
     assert format_duration(7200) == "2시간"
 

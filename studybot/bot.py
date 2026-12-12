@@ -151,7 +151,7 @@ def register_commands(bot: StudyBot) -> None:
         if key == "week":
             embed.add_field(name="요일별", value=render.week_chart(start, days, today), inline=False)
         if key == "all":
-            studied = sum(1 for v in days.values() if v["cam"] + v["normal"] >= 60)
+            studied = sum(1 for v in days.values() if v["cam"] + v["normal"] > 0)
             embed.add_field(name="공부한 날", value=f"{studied}일", inline=False)
         day_start = format_clock(tracker.db.day_start_min(guild.id))
         embed.set_footer(text=f"오늘 = {today:%m월 %d일} · 하루는 {day_start}에 시작")
