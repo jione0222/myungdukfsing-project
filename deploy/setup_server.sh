@@ -31,18 +31,34 @@ echo "== 3/5 파이썬 라이브러리 설치"
 .venv/bin/pip install -q -r requirements.txt
 
 echo "== 4/5 봇 토큰(.env) 확인"
-if ! grep -qE '^DISCORD_TOKEN=.+' .env 2>/dev/null; then
-  echo "디스코드 봇 토큰을 붙여 넣고 Enter를 누르세요 (화면에 보이지 않아도 정상이에요):"
-  read -rs TOKEN
-  echo
-  if [ -z "$TOKEN" ]; then
-    echo "토큰이 비어 있어요. 다시 실행해 주세요." >&2
+# 디스코드 토큰은 '글자.글자.글자' 모양이다(영어·숫자·-·_만).
+TOKEN_RE='^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$'
+clean_token() {
+  # 붙여 넣을 때 섞여 들어오는 보이지 않는 문자(붙여넣기 표시 ESC[200~, 줄바꿈 등)를 지운다.
+  printf '%s' "$1" | sed -e 's/\x1b\[20[01]~//g' | tr -cd 'A-Za-z0-9._-'
+}
+CURRENT="$(sed -n 's/^DISCORD_TOKEN=//p' .env 2>/dev/null | head -n1 || true)"
+CURRENT="$(clean_token "$CURRENT")"
+if [[ ! "$CURRENT" =~ $TOKEN_RE ]]; then
+  for try in 1 2 3; do
+    echo "디스코드 봇 토큰을 붙여 넣고 Enter를 누르세요 (화면에 보이지 않아도 정상이에요):"
+    read -rs RAW
+    echo
+    CURRENT="$(clean_token "$RAW")"
+    if [[ "$CURRENT" =~ $TOKEN_RE ]]; then
+      break
+    fi
+    echo "토큰 모양이 아니에요(글자.글자.글자). 개발자 포털에서 Copy 버튼으로 다시 복사해 주세요." >&2
+    CURRENT=""
+  done
+  if [ -z "$CURRENT" ]; then
     exit 1
   fi
-  umask 077
-  printf 'DISCORD_TOKEN=%s\nDB_PATH=data/study.db\n' "$TOKEN" > .env
 fi
+umask 077
+printf 'DISCORD_TOKEN=%s\nDB_PATH=data/study.db\n' "$CURRENT" > .env
 chmod 600 .env
+echo "토큰 확인 완료 (${#CURRENT}글자)"
 
 echo "== 5/5 24시간 자동 실행 등록 (systemd 서비스 '$SERVICE')"
 sudo tee /etc/systemd/system/$SERVICE.service >/dev/null <<EOF
