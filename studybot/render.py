@@ -48,7 +48,7 @@ def week_chart(monday: date, days: dict[date, dict[str, float]], today: date) ->
         time_text = format_duration(total) if total >= 60 else "-"
         lines.append(f"{WEEKDAYS[d.weekday()]} {bar} {time_text} {mark}".rstrip())
     legend = f"{CAM_BLOCK} 캠  {NORMAL_BLOCK} 일반"
-    return "```\n" + "\n".join(lines) + "\n```" + legend
+    return "```\n" + "\n".join(lines) + "\n```\n" + legend
 
 
 def ranking_lines(rows: list[tuple[str, float]], start_rank: int = 1) -> str:
