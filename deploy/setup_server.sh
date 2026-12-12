@@ -15,7 +15,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv python3-
 
 echo "== 2/5 메모리 보조(스왑 1GB) 확인"
 # e2-micro는 메모리가 1GB라서, 설치할 때 모자라지 않게 디스크 1GB를 보조 메모리로 쓴다.
-if ! swapon --show | grep -q /swapfile; then
+if ! grep -q "^/swapfile " /proc/swaps; then  # 이미 켜져 있으면 건너뛴다
   if [ ! -f /swapfile ]; then
     sudo fallocate -l 1G /swapfile
     sudo chmod 600 /swapfile
