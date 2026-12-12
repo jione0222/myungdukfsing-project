@@ -50,9 +50,10 @@ python -m studybot
 3. **OS 및 스토리지 → 변경**: 운영체제 **Debian 12**, 부팅 디스크 유형 **표준 영구 디스크**, 크기 10GB
 4. 데이터 보호(백업·스냅샷)는 **없음**, 방화벽의 HTTP·HTTPS는 체크하지 않음(봇은 필요 없음)
 5. 오른쪽 월 예상 비용에 무료 등급 안내가 있는지 확인 → **만들기**
-6. 만들어진 서버 줄의 **SSH** 버튼 → 열린 검은 창에서:
+6. 만들어진 서버 줄의 **SSH** 버튼 → 열린 검은 창에서(Debian에는 git이 없어서 먼저 설치):
 ```
-git clone <저장소 주소> studybot
+sudo apt-get update && sudo apt-get install -y git
+git clone https://github.com/jione0222/myungdukfsing-project studybot
 cd studybot
 bash deploy/setup_server.sh
 ```
