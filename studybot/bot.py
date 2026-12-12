@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import signal
 from calendar import monthrange
 from datetime import date, timedelta
 
@@ -57,6 +59,12 @@ class StudyBot(discord.Client):
         if closed:
             log.info("봇이 꺼지기 전 공부 중이던 기록 %d개를 마지막 확인 시각까지 저장했습니다.", closed)
         self.heartbeat_loop.start()
+        # 서버가 봇을 끌 때(SIGTERM) 꺼지는 시각까지 기록을 남기고 깔끔하게 끝낸다.
+        try:
+            loop = asyncio.get_running_loop()
+            loop.add_signal_handler(signal.SIGTERM, lambda: asyncio.create_task(self.close()))
+        except (NotImplementedError, RuntimeError):
+            pass  # 윈도우에서는 지원하지 않음
 
     async def on_ready(self) -> None:
         log.info("%s(으)로 로그인했습니다. 서버 %d개.", self.user, len(self.guilds))

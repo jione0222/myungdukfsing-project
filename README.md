@@ -42,6 +42,26 @@ python -m studybot
 
 기록은 `data/study.db` 파일 하나에 저장된다. 이 파일을 지우면 기록이 사라진다.
 
+## 구글 클라우드 무료 서버에 올리기 (24시간)
+무료 조건: `e2-micro` 한 대, 미국 지역(`us-west1`·`us-central1`·`us-east1`), **표준** 영구 디스크 30GB까지. 하나라도 다르면 요금이 나온다.
+
+1. https://console.cloud.google.com → **Compute Engine** → **VM 인스턴스** → **인스턴스 만들기**
+2. 이름 `studybot`, 리전 `us-west1`(오리건), 머신 유형 **E2 → e2-micro**
+3. **OS 및 스토리지 → 변경**: 운영체제 **Debian 12**, 부팅 디스크 유형 **표준 영구 디스크**, 크기 10GB
+4. 데이터 보호(백업·스냅샷)는 **없음**, 방화벽의 HTTP·HTTPS는 체크하지 않음(봇은 필요 없음)
+5. 오른쪽 월 예상 비용에 무료 등급 안내가 있는지 확인 → **만들기**
+6. 만들어진 서버 줄의 **SSH** 버튼 → 열린 검은 창에서:
+```
+git clone <저장소 주소> studybot
+cd studybot
+bash deploy/setup_server.sh
+```
+토큰을 물어보면 붙여 넣고 Enter. 끝에 ✅가 나오면 완료.
+
+새 코드로 바꾸기: `cd studybot && git pull && bash deploy/setup_server.sh`
+기록 보기: `sudo journalctl -u studybot -n 30 --no-pager`
+기록 파일 백업: `~/studybot/data/study.db` (SSH 창 오른쪽 위 메뉴의 '파일 다운로드')
+
 ## 시험
 ```
 pip install -r requirements-dev.txt
